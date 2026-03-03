@@ -1,0 +1,61 @@
+<?php
+
+$to = "25987171last@pgs.pnguot.ac.pg";
+$subject = "New Youth Registration - National Youth Ministry";
+
+$given_name = htmlspecialchars($_POST['given_name']);
+$surname = htmlspecialchars($_POST['surname']);
+$local_church = htmlspecialchars($_POST['local_church']);
+$district = htmlspecialchars($_POST['district']);
+$dob = htmlspecialchars($_POST['dob']);
+$comments = htmlspecialchars($_POST['comments']);
+
+// Word limit check (100 words)
+if (str_word_count($comments) > 100) {
+    die("Comments exceed 100 words limit.");
+}
+
+// File Upload Handling
+$uploadDir = "uploads/";
+if (!file_exists($uploadDir)) {
+    mkdir($uploadDir, 0755, true);
+}
+
+$filePath = "";
+if (!empty($_FILES['attachment']['name'])) {
+    $allowedTypes = ['pdf','jpg','jpeg','png'];
+    $fileName = basename($_FILES['attachment']['name']);
+    $fileType = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+    if (in_array($fileType, $allowedTypes)) {
+        $filePath = $uploadDir . time() . "_" . $fileName;
+        move_uploaded_file($_FILES['attachment']['tmp_name'], $filePath);
+    } else {
+        die("Invalid file type. Only PDF, JPG, PNG allowed.");
+    }
+}
+
+// Email Message
+$message = "
+New Youth Registration:
+
+Given Name: $given_name
+Surname: $surname
+Local Church: $local_church
+District: $district
+Date of Birth: $dob
+
+Comments:
+$comments
+
+Attachment saved at: $filePath
+";
+
+$headers = "From: website@wesleyanpng.org";
+
+mail($to, $subject, $message, $headers);
+
+echo "<h2>Registration Submitted Successfully!</h2>";
+echo "<p>Thank you for registering.</p>";
+
+?>
